@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Timetable</title>
+<style>
+body { background:#0f172a; color:white; font-family:Arial; }
+.container { display:flex; }
+.sidebar { width:200px; background:#020617; padding:20px; height:100vh; }
+.sidebar li { padding:10px; cursor:pointer; }
+.sidebar li:hover { background:#1e293b; }
+.main { flex:1; padding:30px; }
+.card { background:#1e293b; padding:20px; border-radius:10px; margin-bottom:20px; }
+button { padding:10px; background:#38bdf8; border:none; border-radius:6px; }
+#voiceBtn { position:fixed; bottom:20px; right:20px; background:red; width:60px;height:60px; border-radius:50%; color:white;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+<h2>🎓 StudentVoice</h2>
+<ul>
+<li onclick="goTo('dashboard.html')">Dashboard</li>
+<li onclick="goTo('subjects.html')">Subjects</li>
+<li onclick="goTo('reminders.html')">Reminders</li>
+<li onclick="goTo('studyplan.html')">Exam Planner</li>
+<li>Timetable</li>
+</ul>
+</div>
+
+<div class="main">
+
+<h1>🗓️ Timetable</h1>
+
+<div class="card">
+<img src="https://img.icons8.com/color/96/timetable.png">
+<br>
+<button onclick="generate()">Generate</button>
+</div>
+
+<div class="card">
+<ul id="list"></ul>
+</div>
+
+</div>
+</div>
+
+<button id="voiceBtn" onclick="startVoice()">🎤</button>
+
+<script>
+function goTo(p){window.location=p;}
+
+function generate(){
+fetch("http://127.0.0.1:5000/generate_timetable")
+.then(r=>r.json())
+.then(data=>{
+let list=document.getElementById("list");
+list.innerHTML="";
+data.forEach(t=>{
+let li=document.createElement("li");
+li.textContent=t.subject+" - "+t.schedule;
+list.appendChild(li);
+});
+});
+}
+</script>
+
+<script src="js/voice.js"></script>
+<!-- AI INPUT BOX -->
+<div style="position:fixed; bottom:20px; left:20px;">
+    <input type="text" id="aiInput" placeholder="Type command...">
+    <button onclick="sendAI()">Send</button>
+</div>
+
+
+
+
+</body>
+</html>

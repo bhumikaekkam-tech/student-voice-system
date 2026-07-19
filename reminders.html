@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Reminders</title>
+
+<style>
+body { background:#0f172a; color:white; font-family:Arial; }
+.container { display:flex; }
+.sidebar { width:200px; background:#020617; padding:20px; height:100vh; }
+.sidebar li { padding:10px; cursor:pointer; }
+.sidebar li:hover { background:#1e293b; }
+.main { flex:1; padding:30px; }
+.card { background:#1e293b; padding:20px; border-radius:10px; margin-bottom:20px; }
+input { padding:10px; border-radius:6px; border:none; margin:5px; }
+button { padding:10px; background:#38bdf8; border:none; border-radius:6px; cursor:pointer; }
+button:hover { background:#0ea5e9; }
+
+/* ❌ delete button */
+.delBtn{
+    background:red;
+    color:white;
+    margin-left:10px;
+    border:none;
+    padding:5px 10px;
+    border-radius:5px;
+}
+
+#voiceBtn { position:fixed; bottom:20px; right:20px; background:red; width:60px;height:60px; border-radius:50%; color:white;}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+<h2>🎓 StudentVoice</h2>
+<ul>
+<li onclick="goTo('dashboard.html')">Dashboard</li>
+<li onclick="goTo('subjects.html')">Subjects</li>
+<li>Reminders</li>
+<li onclick="goTo('studyplan.html')">Exam Planner</li>
+<li onclick="goTo('timetable.html')">Timetable</li>
+</ul>
+</div>
+
+<div class="main">
+
+<h1>🔔 Reminders</h1>
+
+<div class="card">
+<img src="https://img.icons8.com/color/96/alarm.png"><br>
+
+<input id="text" placeholder="Enter reminder">
+<input type="date" id="date">
+
+<button onclick="addReminder()">Add</button>
+</div>
+
+<div class="card">
+<ul id="list"></ul>
+</div>
+
+</div>
+</div>
+
+<button id="voiceBtn" onclick="startVoice()">🎤</button>
+
+<script>
+function goTo(page){ window.location.href=page; }
+
+function addReminder(){
+    let text = document.getElementById("text").value.trim();
+    let date = document.getElementById("date").value;
+
+    if(text===""){
+        alert("Enter reminder");
+        return;
+    }
+
+    if(date===""){
+        let today = new Date();
+        date = today.toISOString().split("T")[0];
+    }
+
+    fetch("http://127.0.0.1:5000/add_reminder",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            text: text,
+            date_time: date + " 00:00:00"
+        })
+    })
+    .then(res=>res.json())
+    .then(()=>{
+        document.getElementById("text").value="";
+        document.getElementById("date").value="";
+        loadReminders();
+    });
+}
+
+function loadReminders(){
+    fetch("http://127.0.0.1:5000/get_reminders")
+    .then(res=>res.json())
+    .then(data=>{
+        let list = document.getElementById("list");
+        list.innerHTML="";
+
+        data.forEach(r=>{
+            let li = document.createElement("li");
+
+            let d = new Date(r.date_time);
+
+            let formatted = "Invalid Date";
+            if(!isNaN(d)){
+                formatted =
+                    d.getDate().toString().padStart(2,'0') + "/" +
+                    (d.getMonth()+1).toString().padStart(2,'0') + "/" +
+                    d.getFullYear();
+            }
+
+            /* ✅ DELETE BUTTON ADDED */
+            li.innerHTML = `
+                ${r.reminder_text} - ${formatted}
+                <button class="delBtn" onclick="deleteReminder(${r.id})">❌</button>
+            `;
+
+            list.appendChild(li);
+        });
+    });
+}
+
+/* ✅ DELETE FUNCTION */
+function deleteReminder(id){
+    fetch(`http://127.0.0.1:5000/delete_reminder/${id}`,{
+        method:"DELETE"
+    })
+    .then(()=>loadReminders());
+}
+
+function startVoice(){
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "en-US";
+    recognition.start();
+
+    recognition.onresult = function(event){
+        let text = event.results[0][0].transcript;
+        document.getElementById("text").value = text;
+    };
+
+    recognition.onerror = function(){
+        alert("Voice not working");
+    };
+}
+
+window.onload = loadReminders;
+</script>
+
+<div style="position:fixed; bottom:20px; left:20px;">
+    <input type="text" id="aiInput" placeholder="Type command...">
+    <button onclick="sendAI()">Send</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Assistant</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🎓 StudentVoice</h2>
+        <ul>
+            <li onclick="goTo('dashboard.html')">Dashboard</li>
+            <li style="background:#334155;" onclick="goTo('voice.html')">Voice Assistant</li>
+            <li onclick="goTo('subjects.html')">Subjects</li>
+            <li onclick="goTo('studyplan.html')">exam Planner</li>
+            <li onclick="goTo('reminders.html')">Reminders</li>
+            <li onclick="goTo('timetable.html')">Timetable</li>
+
+            
+
+        </ul>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <h1>🎤 Voice Assistant</h1>
+
+        <button onclick="startListening()">🎤 Start Listening</button>
+
+        <p id="output">You said: ...</p>
+    </div>
+
+</div>
+
+<script src="js/main.js"></script>
+<script src="js/voice.js"></script>
+<!-- AI INPUT BOX -->
+<div style="position:fixed; bottom:20px; left:20px;">
+    <input type="text" id="aiInput" placeholder="Type command...">
+    <button onclick="sendAI()">Send</button>
+</div>
+
+
+
+
+</body>
+</html>
